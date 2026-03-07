@@ -126,4 +126,4 @@ make validate
 
 ---
 
-Zurueck: [Installation](01-Installation-und-Setup.md) | Weiter: [Eigene Regeln](03-Eigene-Regeln.md)
+Zurueck: [Installation](01-Installation-und-Setup) | Weiter: [Eigene Regeln](03-Eigene-Regeln)

@@ -12,11 +12,16 @@ Falls Poetry noch nicht installiert ist:
 curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-Oder via SDKMAN! (falls im Stack vorhanden):
+Falls eine bestimmte Python-Version noetig ist:
 
 ```bash
-# Poetry laeuft ueber pip, nicht SDKMAN!, aber Python selbst kann darueber verwaltet werden
-sdk install python 3.12.0
+# Via pyenv
+pyenv install 3.12
+pyenv local 3.12
+
+# Oder via Conda
+conda create -n manuscript python=3.12
+conda activate manuscript
 ```
 
 ## Projekt klonen und installieren
@@ -76,4 +81,4 @@ manuscript-tools/
 
 ---
 
-Weiter: [Verwendung](02-Verwendung.md)
+Weiter: [Verwendung](02-Verwendung)

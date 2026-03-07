@@ -120,4 +120,4 @@ poetry publish
 
 ---
 
-Zurueck: [Integration](04-Integration.md) | Weiter: [Entwicklung und CI](06-Entwicklung-und-CI.md)
+Zurueck: [Integration](04-Integration) | Weiter: [Entwicklung und CI](06-Entwicklung-und-CI)

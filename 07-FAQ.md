@@ -100,7 +100,7 @@ Das Projekt erfordert Python 3.11+. Version pruefen:
 python3 --version
 ```
 
-Falls aelter, mit SDKMAN! oder pyenv aktualisieren.
+Falls aelter, mit pyenv oder Conda aktualisieren.
 
 **`ms-check` meldet Gedankenstriche, die ich im Editor nicht sehe**
 
@@ -108,4 +108,4 @@ En-Dashes (U+2013) und Em-Dashes (U+2014) sehen in vielen Editoren fast identisc
 
 ---
 
-Zurueck: [Entwicklung und CI](06-Entwicklung-und-CI.md) | [Home](Home.md)
+Zurueck: [Entwicklung und CI](06-Entwicklung-und-CI) | [Home](Home)

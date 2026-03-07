@@ -198,4 +198,4 @@ BREAKING CHANGE: The CLI command ms-lint has been renamed to ms-check.
 
 ---
 
-Zurueck: [Publishing](05-Publishing.md) | Weiter: [FAQ](07-FAQ.md)
+Zurueck: [Publishing](05-Publishing) | Weiter: [FAQ](07-FAQ)

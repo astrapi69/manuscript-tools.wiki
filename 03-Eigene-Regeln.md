@@ -161,4 +161,4 @@ def test_rule_no_todos_clean() -> None:
 
 ---
 
-Zurueck: [Verwendung](02-Verwendung.md) | Weiter: [Integration](04-Integration.md)
+Zurueck: [Verwendung](02-Verwendung) | Weiter: [Integration](04-Integration)

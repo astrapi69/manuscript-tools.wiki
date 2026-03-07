@@ -173,4 +173,4 @@ stage('Manuscript Validation') {
 
 ---
 
-Zurueck: [Eigene Regeln](03-Eigene-Regeln.md) | Weiter: [Publishing](05-Publishing.md)
+Zurueck: [Eigene Regeln](03-Eigene-Regeln) | Weiter: [Publishing](05-Publishing)
