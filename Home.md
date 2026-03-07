@@ -4,7 +4,7 @@ Willkommen im Wiki von **manuscript-tools**, einem Python-Toolkit zur Validierun
 
 ## Inhalt
 
-1. [Installation und Setup](01-Installation-und-Setup.md)
+1. [Installation und Setup](01-Installation-und-Setup)
 2. [Verwendung](02-Verwendung.md)
 3. [Eigene Regeln schreiben](03-Eigene-Regeln.md)
 4. [Integration in andere Projekte](04-Integration.md)
