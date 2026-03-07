@@ -43,7 +43,7 @@ target-version = "py311"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "UP", "B", "SIM", "TCH"]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
 ```
 
 Die aktivierten Regelgruppen:
@@ -57,7 +57,6 @@ Die aktivierten Regelgruppen:
 | UP | pyupgrade (veraltete Syntax) |
 | B | Bugbear (haeufige Fehlerquellen) |
 | SIM | Vereinfachbare Konstrukte |
-| TCH | Type Checking Imports |
 
 ### Volle CI-Pipeline lokal
 
@@ -181,19 +180,20 @@ Erlaubte Scopes: `checker`, `sanitizer`, `metrics`, `cli`, `io`, `models`
 Beispiele:
 
 ```
-feat(checker): add rule for repeated words
+feat(checker): add rule for max line length
+feat(metrics): add Flesch-DE readability score
 fix(sanitizer): preserve tabs in code blocks
-docs: update wiki with CI examples
+docs: update wiki with readability analysis
 chore: bump ftfy to 6.2
-test(metrics): add edge case for empty files
+test(metrics): add edge cases for syllable counting
 ```
 
 Breaking Changes:
 
 ```
-feat(cli)!: rename ms-lint to ms-check
+feat(cli)!: replace ms-lint with ms-validate
 
-BREAKING CHANGE: The CLI command ms-lint has been renamed to ms-check.
+BREAKING CHANGE: ms-lint has been removed. Use ms-validate instead.
 ```
 
 ---

@@ -1,6 +1,6 @@
 # Verwendung
 
-Alle drei Kommandos folgen dem gleichen Muster:
+Alle Kommandos folgen dem gleichen Muster:
 
 ```bash
 poetry run <kommando> [pfad] [--include GLOB] [--exclude GLOB]
@@ -16,24 +16,56 @@ Standard-Pfad ist immer `manuscript/`, Standard-Include ist `**/*.md`.
 
 ## ms-check - Style-Validierung
 
-Prueft Manuskript-Dateien gegen definierte Regeln. Aktuell eingebaut:
+Prueft Manuskript-Dateien gegen definierte Regeln. Zwei Modi:
+
+### Standardmodus (Core-Regeln)
+
+```bash
+make check
+```
+
+Prueft auf technische Probleme, die in jedem Text Fehler sind:
 
 | Regel | Prueft auf |
 |---|---|
 | `no-dashes` | En-Dashes und Em-Dashes (Unicode U+2013, U+2014) |
 | `no-invisible-chars` | Zero-Width-Spaces, BOM, Bidi-Controls |
+| `no-repeated-words` | Doppelte Woerter ("der der", "und und") |
+| `no-double-spaces` | Mehrfache Leerzeichen innerhalb einer Zeile |
+
+### Strict-Modus (Core + Prosa-Regeln)
+
+```bash
+make check-strict
+# oder
+poetry run ms-check manuscript/ --strict
+```
+
+Aktiviert zusaetzlich Regeln fuer Prosaqualitaet. Diese sind beratend, nicht jeder Treffer ist ein Fehler:
+
+| Regel | Prueft auf |
+|---|---|
+| `max-sentence-length` | Saetze mit mehr als 40 Woertern |
+| `filler-words-de` | Deutsche Fuellwoerter (eigentlich, irgendwie, quasi, halt, sozusagen, ...) |
+| `passive-voice-de` | Passivkonstruktionen inkl. inseparabler Praefixe (wird gelesen, wurde behoben, ist versandt worden) |
 
 ### Beispiele
 
 ```bash
-# Ganzes Manuskript pruefen
+# Ganzes Manuskript pruefen (Core)
 make check
+
+# Strenge Pruefung (Core + Prosa)
+make check-strict
 
 # Einzelne Datei
 poetry run ms-check kapitel-03.md
 
 # Bestimmtes Verzeichnis, Entwuerfe ausschliessen
 make check MANUSCRIPT=buch/ EXCLUDE="entwuerfe/*"
+
+# Streng + gefiltert
+poetry run ms-check buch/ --strict --exclude 'entwuerfe/*'
 ```
 
 ### Ausgabe
@@ -41,14 +73,15 @@ make check MANUSCRIPT=buch/ EXCLUDE="entwuerfe/*"
 ```
 OK: manuscript/kapitel-01.md (3412 Woerter)
 FAIL: manuscript/kapitel-02.md:17 [no-dashes] Gedankenstrich (en/em-dash) gefunden
-FAIL: manuscript/kapitel-02.md:42 [no-dashes] Gedankenstrich (en/em-dash) gefunden
+FAIL: manuscript/kapitel-02.md:42 [no-repeated-words] Wiederholtes Wort: 'der'
+FAIL: manuscript/kapitel-02.md:89 [filler-words-de] Fuellwort: 'eigentlich'
 OK: manuscript/kapitel-03.md (2891 Woerter)
-----------------------------------------
+------------------------------------------------------------
 Dateien: 3, Woerter: 9194
-Status: FEHLER (1 Dateien, 2 Verstoss(e))
+Status: FEHLER (1 Dateien, 3 Verstoss(e))
 ```
 
-Exit-Code 1 bei Verstoessen, 0 wenn alles sauber ist. Damit laesst sich der Check direkt in CI-Pipelines oder Pre-Commit-Hooks einbinden.
+Exit-Code 1 bei Verstoessen, 0 wenn alles sauber ist.
 
 ## ms-sanitize - Textbereinigung
 
@@ -75,25 +108,15 @@ make sanitize-backup
 make sanitize
 ```
 
-### Ausgabe
-
-```
-CLEANED: manuscript/kapitel-02.md
-OK: manuscript/kapitel-01.md
-OK: manuscript/kapitel-03.md
-----------------------------------------
-Gesehen: 3, Bereinigt: 1, Fehler: 0
-```
-
 ### Backup-Dateien aufraeumen
 
 ```bash
 make clean-bak
 ```
 
-## ms-metrics - Textmetriken
+## ms-metrics - Textmetriken und Lesbarkeit
 
-Zaehlt Woerter, Zeilen und Zeichen pro Datei.
+Zaehlt Woerter, Saetze und berechnet Lesbarkeitsmetriken pro Datei.
 
 ```bash
 make metrics
@@ -102,27 +125,82 @@ make metrics
 ### Ausgabe
 
 ```
-kapitel-01.md                     3,412 Woerter     187 Zeilen
-kapitel-02.md                     2,891 Woerter     154 Zeilen
-kapitel-03.md                     2,891 Woerter     148 Zeilen
-----------------------------------------
-Gesamt                            9,194 Woerter     489 Zeilen      55,312 Zeichen
+kapitel-01.md                     3,412 Woerter    187 Saetze  Flesch: 68.3 (Mittel)
+kapitel-02.md                     2,891 Woerter    154 Saetze  Flesch: 72.1 (Leicht)
+kapitel-03.md                     2,891 Woerter    148 Saetze  Flesch: 55.7 (Mittelschwer)
+------------------------------------------------------------
+Gesamt                            9,194 Woerter    489 Saetze     489 Zeilen
+
+Lesbarkeitsanalyse (gesamt):
+  Flesch-DE:                  64.2 (Mittel)
+  Durchschn. Satzlaenge:      18.8 Woerter
+  Durchschn. Silben/Wort:     1.72
 ```
 
-Die Wortzaehlung nutzt Regex-Word-Boundaries statt `str.split()`. Markdown-Syntax wie `#`, `**`, `>` wird nicht mitgezaehlt.
+### Flesch-DE Skala
 
-## Kombinierte Validierung
+Der Flesch-Lesbarkeitsindex nach Amstad (1978), angepasst fuer deutsche Texte:
+
+| Score | Bewertung | Typische Verwendung |
+|---|---|---|
+| 80-100 | Sehr leicht | Kinderbuch, einfache Sprache |
+| 70-80 | Leicht | Unterhaltungsliteratur |
+| 60-70 | Mittel | Belletristik, Sachbuch |
+| 50-60 | Mittelschwer | Qualitaetsjournalismus |
+| 30-50 | Schwer | Fachliteratur |
+| 0-30 | Sehr schwer | Akademisch, juristisch |
+
+Die Wortzaehlung nutzt Regex-Word-Boundaries statt `str.split()`. Markdown-Syntax wie `#`, `**`, `>` wird nicht mitgezaehlt. Die Silbenzaehlung erkennt deutsche Diphthonge (ei, au, eu, ie, ...).
+
+## ms-validate - Vollstaendige Validierungs-Pipeline
+
+Fuehrt alle drei Phasen in einem Lauf aus:
+
+1. Sanitize-Check (Dry-Run oder mit `--fix`)
+2. Style-Check (alle Regeln, also Core + Prosa)
+3. Lesbarkeitsreport
 
 ```bash
+# Standard: Sanitize als Dry-Run, nur Bericht
 make validate
+
+# Mit automatischer Bereinigung (erstellt Backups)
+make validate-fix
 ```
 
-Fuehrt `sanitize-dry` und `check` hintereinander aus. Sinnvoll als Pre-Push-Check:
+### Ausgabe
 
-```bash
-# In .git/hooks/pre-push oder CI
-make validate
 ```
+============================================================
+PHASE 1: Sanitize
+============================================================
+  MUSS BEREINIGT WERDEN: manuscript/kapitel-02.md
+  1 Datei(en) benoetigen Bereinigung.
+  Tipp: --fix zum automatischen Bereinigen verwenden.
+
+============================================================
+PHASE 2: Style-Check (alle Regeln)
+============================================================
+  OK: manuscript/kapitel-01.md
+  FAIL: manuscript/kapitel-02.md:17 [no-dashes] Gedankenstrich (en/em-dash) gefunden
+  FAIL: manuscript/kapitel-02.md:89 [filler-words-de] Fuellwort: 'eigentlich'
+  FAIL: manuscript/kapitel-02.md:112 [passive-voice-de] Passivkonstruktion: 'wird ... gelesen'
+  3 Verstoss(e) gefunden.
+
+============================================================
+PHASE 3: Lesbarkeit
+============================================================
+  kapitel-01.md                 3,412 W   187 S  Flesch 68.3 (Mittel)
+  kapitel-02.md                 2,891 W   154 S  Flesch 72.1 (Leicht)
+    Laengster Satz: 47 Woerter (Zeile 203)
+
+  Gesamt: 6,303 Woerter, Flesch-DE 69.8 (Mittel)
+
+============================================================
+ERGEBNIS: Probleme gefunden. Siehe Details oben.
+```
+
+`ms-validate` ist der empfohlene Einstiegspunkt fuer Pre-Push-Checks und CI-Pipelines.
 
 ---
 

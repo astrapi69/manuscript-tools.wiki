@@ -59,11 +59,25 @@ for v in report.violations:
 
 ### Mit den Standardregeln kombiniert
 
-```python
-from manuscript_tools.checker import check_file, DEFAULT_RULES
+Es gibt drei vordefinierte Regelgruppen:
 
-my_rules = [*DEFAULT_RULES, rule_no_todos]
+| Gruppe | Inhalt |
+|---|---|
+| `CORE_RULES` | no-dashes, no-invisible-chars, no-repeated-words, no-double-spaces |
+| `PROSE_RULES_DE` | max-sentence-length, filler-words-de, passive-voice-de |
+| `ALL_RULES_DE` | Core + Prosa (identisch mit `--strict`) |
+| `DEFAULT_RULES` | Identisch mit CORE_RULES |
+
+```python
+from manuscript_tools.checker import check_file, CORE_RULES, ALL_RULES_DE
+
+# Eigene Regel zu Core hinzufuegen
+my_rules = [*CORE_RULES, rule_no_todos]
 report = check_file(Path("kapitel-01.md"), rules=my_rules)
+
+# Eigene Regel zum vollen Regelset hinzufuegen
+strict_plus = [*ALL_RULES_DE, rule_no_todos]
+report = check_file(Path("kapitel-01.md"), rules=strict_plus)
 ```
 
 ### Mehrere Dateien
@@ -83,6 +97,8 @@ for report in reports:
 
 ## Weitere Beispiele
 
+Die folgenden Regeln sind nicht eingebaut und dienen als Vorlage fuer eigene Erweiterungen. Regeln fuer doppelte Leerzeichen, wiederholte Woerter, Satzlaenge, Fuellwoerter und Passiv sind bereits integriert (siehe [Verwendung](02-Verwendung.md)).
+
 ### Maximale Zeilenlaenge
 
 ```python
@@ -100,44 +116,61 @@ def rule_max_line_length(text: str, path: Path) -> list[StyleViolation]:
     ]
 ```
 
-### Doppelte Leerzeichen
+### Fehlende Leerzeile nach Ueberschrift
 
 ```python
-import re
-
-_DOUBLE_SPACE = re.compile(r"(?<!\n) {2,}(?!\n)")
-
-def rule_no_double_spaces(text: str, path: Path) -> list[StyleViolation]:
-    return [
-        StyleViolation(
-            file=path,
-            rule="no-double-spaces",
-            message="Doppelte Leerzeichen gefunden",
-            line=lineno,
-        )
-        for lineno, line in enumerate(text.splitlines(), start=1)
-        if _DOUBLE_SPACE.search(line)
-    ]
+def rule_blank_after_heading(text: str, path: Path) -> list[StyleViolation]:
+    """Markdown-Ueberschriften brauchen eine Leerzeile danach."""
+    violations: list[StyleViolation] = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("#") and i + 1 < len(lines):
+            next_line = lines[i + 1].strip()
+            if next_line:  # nicht leer
+                violations.append(
+                    StyleViolation(
+                        file=path,
+                        rule="blank-after-heading",
+                        message="Keine Leerzeile nach Ueberschrift",
+                        line=i + 1,
+                    )
+                )
+    return violations
 ```
 
-### Wiederholte Woerter ("der der", "und und")
+### Verbotene Woerter (projektspezifisch)
 
 ```python
-import re
+def make_rule_forbidden_words(
+    words: set[str],
+    rule_name: str = "forbidden-words",
+) -> StyleRule:
+    """Factory: erstellt eine Regel fuer projektspezifische Wortsperren."""
+    import re
+    pattern = re.compile(
+        r"\b(" + "|".join(re.escape(w) for w in sorted(words)) + r")\b",
+        re.IGNORECASE,
+    )
 
-_REPEATED_WORD = re.compile(r"\b(\w+)\s+\1\b", re.IGNORECASE | re.UNICODE)
+    def _rule(text: str, path: Path) -> list[StyleViolation]:
+        return [
+            StyleViolation(
+                file=path,
+                rule=rule_name,
+                message=f"Verbotenes Wort: '{m.group(1)}'",
+                line=lineno,
+            )
+            for lineno, line in enumerate(text.splitlines(), start=1)
+            for m in pattern.finditer(line)
+        ]
 
-def rule_no_repeated_words(text: str, path: Path) -> list[StyleViolation]:
-    return [
-        StyleViolation(
-            file=path,
-            rule="no-repeated-words",
-            message=f"Wiederholtes Wort: '{m.group(1)}'",
-            line=lineno,
-        )
-        for lineno, line in enumerate(text.splitlines(), start=1)
-        for m in _REPEATED_WORD.finditer(line)
-    ]
+    return _rule
+
+# Verwendung:
+rule_no_brand_names = make_rule_forbidden_words(
+    {"Google", "Facebook", "Amazon"},
+    rule_name="no-brand-names",
+)
 ```
 
 ## Regeln testen

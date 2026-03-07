@@ -71,12 +71,12 @@ poetry add git+https://github.com/dein-user/manuscript-tools.git#main
 #!/usr/bin/env python3
 """build.py - Validiert und misst das Manuskript vor dem Export."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
-from manuscript_tools.checker import check_files, DEFAULT_RULES
+from manuscript_tools.checker import ALL_RULES_DE, check_files
 from manuscript_tools.io import resolve_files
-from manuscript_tools.metrics import batch_metrics
+from manuscript_tools.metrics import batch_readability, flesch_de_label
 from manuscript_tools.sanitizer import sanitize_file
 
 
@@ -94,8 +94,8 @@ def main() -> None:
         if result.changed:
             print(f"Bereinigt: {f}")
 
-    # 2) Style-Check
-    reports = check_files(files)
+    # 2) Style-Check (alle Regeln)
+    reports = check_files(files, rules=ALL_RULES_DE)
     violations = [v for r in reports for v in r.violations]
 
     if violations:
@@ -104,10 +104,19 @@ def main() -> None:
         print(f"\n{len(violations)} Verstoesse gefunden. Abbruch.")
         sys.exit(1)
 
-    # 3) Metriken
-    results = batch_metrics(files)
-    total = sum(m.words for m in results)
-    print(f"\nManuskript OK. {len(files)} Dateien, {total:,} Woerter.")
+    # 3) Lesbarkeit
+    results = batch_readability(files)
+    total_words = sum(r.readability.words for r in results if not r.error)
+    total_sentences = sum(r.readability.sentences for r in results if not r.error)
+    total_syllables = sum(r.readability.syllables for r in results if not r.error)
+
+    if total_sentences > 0:
+        from manuscript_tools.metrics import flesch_de
+
+        score = flesch_de(total_words, total_sentences, total_syllables)
+        label = flesch_de_label(score)
+        print(f"\nManuskript OK. {len(files)} Dateien, {total_words:,} Woerter.")
+        print(f"Lesbarkeit: Flesch-DE {score:.1f} ({label})")
 
 
 if __name__ == "__main__":
@@ -163,9 +172,21 @@ stage('Manuscript Validation') {
         sh '''
             cd manuscript-tools
             poetry install
-            poetry run ms-sanitize manuscript/ --dry-run
-            poetry run ms-check manuscript/
-            poetry run ms-metrics manuscript/
+            poetry run ms-validate manuscript/
+        '''
+    }
+}
+```
+
+Alternativ mit automatischer Bereinigung:
+
+```groovy
+stage('Manuscript Validation') {
+    steps {
+        sh '''
+            cd manuscript-tools
+            poetry install
+            poetry run ms-validate manuscript/ --fix
         '''
     }
 }

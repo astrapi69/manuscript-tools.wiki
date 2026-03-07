@@ -29,17 +29,28 @@ Die Bereinigung und Wortzaehlung funktionieren auf jedem Plaintext-Format. Die M
 
 **Wie fuege ich eine neue Regel dauerhaft hinzu?**
 
-Implementiere die Regel als Funktion in `checker.py` und haenge sie an `DEFAULT_RULES`:
+Implementiere die Regel als Funktion in `checker.py` und haenge sie an die passende Gruppe:
 
 ```python
-DEFAULT_RULES: list[StyleRule] = [
+# Fuer Regeln die immer gelten sollen (Core):
+CORE_RULES: list[StyleRule] = [
     rule_no_dashes,
     rule_no_invisible_chars,
+    rule_no_repeated_words,
+    rule_no_double_spaces,
     rule_deine_neue_regel,
+]
+
+# Fuer Regeln die nur im Strict-Modus laufen sollen (Prosa):
+PROSE_RULES_DE: list[StyleRule] = [
+    rule_max_sentence_length,
+    rule_filler_words_de,
+    rule_passive_voice_de,
+    rule_deine_prosa_regel,
 ]
 ```
 
-Damit ist sie automatisch in `ms-check` aktiv.
+Core-Regeln laufen bei `ms-check`, Prosa-Regeln zusaetzlich bei `ms-check --strict` und `ms-validate`.
 
 **Die Wortzaehlung weicht von meinem Texteditor ab. Warum?**
 
@@ -105,6 +116,47 @@ Falls aelter, mit pyenv oder Conda aktualisieren.
 **`ms-check` meldet Gedankenstriche, die ich im Editor nicht sehe**
 
 En-Dashes (U+2013) und Em-Dashes (U+2014) sehen in vielen Editoren fast identisch aus wie Bindestriche. Nutze `ms-sanitize` nicht dafuer, denn der Sanitizer ersetzt keine Dashes. Die muessen manuell korrigiert werden, weil die Ersetzung kontextabhaengig ist (manchmal Bindestrich, manchmal Komma, manchmal Umformulierung).
+
+**`--strict` meldet zu viele Fuellwoerter. Was tun?**
+
+Die Prosa-Regeln sind beratend. Nicht jedes "eigentlich" oder "halt" ist falsch, besonders in Dialogen oder informellen Texten. Drei Optionen:
+
+1. Ignorieren: Die Meldungen als Hinweis lesen, nicht als Fehler.
+2. Dialogdateien ausschliessen: `make check-strict EXCLUDE="dialoge/*"`
+3. Eigene Regelliste ohne Fuellwoerter: `check_file(path, rules=[...])` ohne `rule_filler_words_de`.
+
+**Was bedeutet der Flesch-DE-Wert fuer mein Buch?**
+
+Richtwerte nach Genre:
+
+- Kinderbuch: 80+ anstreben
+- Unterhaltungsroman: 65-80
+- Sachbuch: 50-65
+- Fachbuch: 30-50
+
+Ein niedriger Wert ist nicht per se schlecht. Juristische oder wissenschaftliche Texte liegen naturbedingt unter 30. Entscheidend ist, ob der Wert zum Zielpublikum passt.
+
+**Wie genau ist die Silbenzaehlung?**
+
+Die Silbenzaehlung basiert auf Vokalgruppen-Erkennung mit deutscher Diphthong-Behandlung (ei, au, eu, ie, ...). Das ist eine Heuristik, keine linguistische Analyse. Genauigkeit liegt bei ca. 85-90% fuer deutschen Text. Fuer den Flesch-Index reicht das, weil Fehler sich ueber grosse Textmengen herausmitteln.
+
+## Versionierung
+
+**Muss ich die Version manuell in zwei Dateien aendern?**
+
+Nein. Das Bump-Skript synchronisiert `pyproject.toml` und `__init__.py` automatisch:
+
+```bash
+make bump-patch   # 0.2.0 -> 0.2.1
+make bump-minor   # 0.2.0 -> 0.3.0
+make bump-major   # 0.2.0 -> 1.0.0
+```
+
+**Was ist der Unterschied zwischen `ms-check`, `ms-check --strict` und `ms-validate`?**
+
+- `ms-check`: Nur Core-Regeln (Dashes, unsichtbare Zeichen, doppelte Woerter, doppelte Leerzeichen). Schnell, wenig Rauschen.
+- `ms-check --strict`: Core + Prosa-Regeln (Satzlaenge, Fuellwoerter, Passiv). Mehr Treffer, beratend.
+- `ms-validate`: Drei-Phasen-Pipeline (Sanitize + alle Regeln + Lesbarkeit). Fuer den vollen Pre-Push-Check.
 
 ---
 

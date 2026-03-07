@@ -25,24 +25,28 @@ poetry config pypi-token.pypi pypi-DEIN_TOKEN_HIER
 
 Der Token wird in der Poetry-Konfiguration gespeichert, nicht im Projekt. Er landet also nicht im Git-Repository.
 
-## Schritt 3: Version pruefen
+## Schritt 3: Version pruefen und erhoehen
 
-Die Version steht in `pyproject.toml` und `src/manuscript_tools/__init__.py`. Beide muessen uebereinstimmen.
+Die Version steht in `pyproject.toml` und `src/manuscript_tools/__init__.py`. Das Bump-Skript haelt beide synchron:
+
+```bash
+make bump-patch   # 0.2.0 -> 0.2.1
+make bump-minor   # 0.2.0 -> 0.3.0
+make bump-major   # 0.2.0 -> 1.0.0
+```
+
+Alternativ mit expliziter Version:
+
+```bash
+python scripts/bump_version.py 1.0.0
+```
+
+Manuelles Pruefen:
 
 ```bash
 grep version pyproject.toml
 grep __version__ src/manuscript_tools/__init__.py
 ```
-
-Version erhoehen:
-
-```bash
-poetry version patch   # 0.1.0 -> 0.1.1
-poetry version minor   # 0.1.0 -> 0.2.0
-poetry version major   # 0.1.0 -> 1.0.0
-```
-
-Danach `__init__.py` manuell anpassen (oder per Skript automatisieren).
 
 ## Schritt 4: Bauen
 
@@ -93,9 +97,8 @@ Zusammengefasst als Checkliste:
 # 1. Sicherstellen dass alles sauber ist
 make ci
 
-# 2. Version erhoehen
-poetry version patch
-# __init__.py manuell anpassen
+# 2. Version erhoehen (sync pyproject.toml + __init__.py)
+make bump-patch  # oder bump-minor / bump-major
 
 # 3. Commit und Tag
 git add -A
