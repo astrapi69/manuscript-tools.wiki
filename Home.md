@@ -5,9 +5,9 @@ Willkommen im Wiki von **manuscript-tools**, einem Python-Toolkit zur Validierun
 ## Inhalt
 
 1. [Installation und Setup](01-Installation-und-Setup)
-2. [Verwendung](02-Verwendung.md)
-3. [Eigene Regeln schreiben](03-Eigene-Regeln.md)
-4. [Integration in andere Projekte](04-Integration.md)
-5. [Publishing auf PyPI](05-Publishing.md)
-6. [Entwicklung und CI](06-Entwicklung-und-CI.md)
-7. [FAQ](07-FAQ.md)
+2. [Verwendung](02-Verwendung)
+3. [Eigene Regeln schreiben](03-Eigene-Regeln)
+4. [Integration in andere Projekte](04-Integration)
+5. [Publishing auf PyPI](05-Publishing)
+6. [Entwicklung und CI](06-Entwicklung-und-CI)
+7. [FAQ](07-FAQ)
