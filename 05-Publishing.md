@@ -1,19 +1,20 @@
 # Publishing auf PyPI
 
-Dieser Guide beschreibt den vollstaendigen Ablauf vom lokalen Projekt bis zum oeffentlichen Paket auf pypi.org.
+Dieser Guide beschreibt den vollständigen Ablauf vom lokalen Projekt bis zum öffentlichen Paket auf pypi.org.
 
 ## Voraussetzungen
 
 - Account auf [pypi.org](https://pypi.org)
-- Optional: Account auf [test.pypi.org](https://test.pypi.org) (empfohlen fuer den ersten Durchlauf)
-- Poetry installiert und Projekt laeuft lokal (`make test` bestanden)
+- Optional: Account auf [test.pypi.org](https://test.pypi.org) (empfohlen für den ersten Durchlauf)
+- Poetry installiert und Projekt läuft lokal (`make ci` bestanden)
+- 2FA auf PyPI aktiviert (Pflicht seit 2024)
 
 ## Schritt 1: API-Token generieren
 
 Auf pypi.org einloggen, dann: Account Settings, API Tokens, "Add API token".
 
 - Name: z.B. `manuscript-tools-publish`
-- Scope: Beim ersten Mal "Entire account", danach auf das Projekt einschraenken
+- Scope: Beim ersten Mal "Entire account", danach auf das Projekt einschränken
 
 Token kopieren (beginnt mit `pypi-`). Wird nur einmal angezeigt.
 
@@ -25,14 +26,55 @@ poetry config pypi-token.pypi pypi-DEIN_TOKEN_HIER
 
 Der Token wird in der Poetry-Konfiguration gespeichert, nicht im Projekt. Er landet also nicht im Git-Repository.
 
-## Schritt 3: Version pruefen und erhoehen
-
-Die Version steht in `pyproject.toml` und `src/manuscript_tools/__init__.py`. Das Bump-Skript haelt beide synchron:
+Für TestPyPI zusätzlich:
 
 ```bash
-make bump-patch   # 0.2.0 -> 0.2.1
-make bump-minor   # 0.2.0 -> 0.3.0
-make bump-major   # 0.2.0 -> 1.0.0
+poetry config repositories.testpypi https://test.pypi.org/legacy/
+poetry config pypi-token.testpypi pypi-DEIN_TEST_TOKEN
+```
+
+## Schritt 3: 2FA mit pass-otp (optional)
+
+PyPI erfordert 2FA. Statt einer mobilen App lässt sich TOTP über `pass-otp` lokal und GPG-verschlüsselt verwalten.
+
+### Voraussetzungen
+
+- GPG mit gültigem privaten Schlüssel
+- `pass` mit initialisiertem Store (`~/.password-store`)
+- `pass-otp` Plugin (via `brew install pass-otp` oder `apt install pass-extension-otp`)
+
+### Einrichtung
+
+```bash
+pass otp insert -s --issuer PyPI --account dein-username pypi/dein-username
+```
+
+Den 32-stelligen Secret Key eingeben (aus den PyPI 2FA-Einstellungen). Das Secret wird verschlüsselt unter `~/.password-store/pypi/dein-username.gpg` abgelegt.
+
+### Code abrufen
+
+```bash
+# Im Terminal anzeigen
+pass otp pypi/dein-username
+
+# Direkt in die Zwischenablage (löscht sich nach 45s)
+pass otp -c pypi/dein-username
+```
+
+### Backup
+
+- GPG-Key extern sichern (ohne ihn ist der Zugriff auf die TOTP-Seeds unmöglich)
+- Store via `pass git push` auf ein privates Repository sichern
+- Recovery Codes separat speichern: `pass insert pypi/recovery_codes`
+
+## Schritt 4: Version erhöhen
+
+Das Bump-Skript hält `pyproject.toml` und `__init__.py` synchron:
+
+```bash
+make bump-patch   # 0.4.0 -> 0.4.1
+make bump-minor   # 0.4.0 -> 0.5.0
+make bump-major   # 0.4.0 -> 1.0.0
 ```
 
 Alternativ mit expliziter Version:
@@ -41,39 +83,15 @@ Alternativ mit expliziter Version:
 python scripts/bump_version.py 1.0.0
 ```
 
-Manuelles Pruefen:
+## Schritt 5: Publizieren
+
+### Auf TestPyPI (Probelauf)
 
 ```bash
-grep version pyproject.toml
-grep __version__ src/manuscript_tools/__init__.py
+make publish-test
 ```
 
-## Schritt 4: Bauen
-
-```bash
-make build
-```
-
-Erzeugt unter `dist/`:
-
-```
-dist/
-├── manuscript_tools-0.1.0.tar.gz    # sdist
-└── manuscript_tools-0.1.0-py3-none-any.whl  # wheel
-```
-
-## Schritt 5: Testen auf TestPyPI (empfohlen)
-
-TestPyPI ist eine separate Instanz zum Ausprobieren. Eigener Account noetig.
-
-```bash
-# TestPyPI-Repository registrieren
-poetry config repositories.testpypi https://test.pypi.org/legacy/
-poetry config pypi-token.testpypi pypi-DEIN_TEST_TOKEN
-
-# Publizieren
-poetry publish -r testpypi
-```
+Läuft automatisch `ci` (Lint + Format + Tests), dann `build`, dann `publish` auf TestPyPI.
 
 Testen ob die Installation funktioniert:
 
@@ -81,46 +99,44 @@ Testen ob die Installation funktioniert:
 pip install --index-url https://test.pypi.org/simple/ manuscript-tools
 ```
 
-## Schritt 6: Auf PyPI publizieren
+### Auf PyPI (produktiv)
 
 ```bash
-poetry publish
+make publish
 ```
 
-Das wars. Das Paket ist ab sofort unter [pypi.org/project/manuscript-tools](https://pypi.org/project/manuscript-tools) verfuegbar und mit `pip install manuscript-tools` installierbar.
+Gleicher Ablauf: `ci`, `build`, `publish`. Das Paket ist danach unter [pypi.org/project/manuscript-tools](https://pypi.org/project/manuscript-tools) verfügbar.
 
-## Vollstaendiger Release-Workflow
-
-Zusammengefasst als Checkliste:
+## Vollständiger Release-Workflow
 
 ```bash
-# 1. Sicherstellen dass alles sauber ist
-make ci
+# 1. Version erhöhen
+make bump-minor
 
-# 2. Version erhoehen (sync pyproject.toml + __init__.py)
-make bump-patch  # oder bump-minor / bump-major
-
-# 3. Commit und Tag
+# 2. Commit und Tag
 git add -A
 git commit -m "chore: bump version to $(poetry version -s)"
 git tag -a "v$(poetry version -s)" -m "v$(poetry version -s)"
 
-# 4. Push
+# 3. Push
 git push origin main --tags
 
-# 5. Bauen und publizieren
-make build
-poetry publish
+# 4. CI + Build + Publish (ein Kommando)
+make publish
 ```
 
-## Haeufige Probleme
+Oder über GitHub Actions (siehe [Entwicklung und CI](06-Entwicklung-und-CI)): Ein `git push origin v0.5.0` löst automatisch den Publish-Workflow aus.
 
-**"File already exists"**: PyPI akzeptiert keine Version, die bereits existiert. Loesung: Version erhoehen, auch fuer Korrekturen.
+## Häufige Probleme
 
-**"Invalid API token"**: Token ist abgelaufen oder falsch kopiert. Neues Token generieren und mit `poetry config pypi-token.pypi` erneut setzen.
+**"File already exists"**: PyPI akzeptiert keine Version, die bereits existiert. Lösung: Version erhöhen, auch für Korrekturen.
 
-**"Name already taken"**: Ein anderer Nutzer besitzt den Paketnamen. Den Paketnamen in `pyproject.toml` unter `[tool.poetry] name` aendern. In diesem Fall ist `manuscript-tools` bereits reserviert und dir zugeordnet, also kein Problem.
+**"Invalid API token"**: Token abgelaufen oder falsch kopiert. Neues Token generieren und mit `poetry config pypi-token.pypi` erneut setzen.
+
+**"403 Forbidden"**: 2FA-Code fehlt oder abgelaufen. Mit `pass otp pypi/dein-username` neuen Code abrufen.
+
+**CI schlägt vor Publish fehl**: `make publish` führt `make ci` als Vorbedingung aus. Lint- oder Testfehler verhindern den Publish. Das ist Absicht.
 
 ---
 
-Zurueck: [Integration](04-Integration) | Weiter: [Entwicklung und CI](06-Entwicklung-und-CI)
+Zurück: [Integration](04-Integration) | Weiter: [Entwicklung und CI](06-Entwicklung-und-CI)
