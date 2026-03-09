@@ -32,6 +32,7 @@ Prueft auf technische Probleme, die in jedem Text Fehler sind:
 | `no-invisible-chars` | Zero-Width-Spaces, BOM, Bidi-Controls |
 | `no-repeated-words` | Doppelte Woerter ("der der", "und und") |
 | `no-double-spaces` | Mehrfache Leerzeichen innerhalb einer Zeile |
+| `non-german-quotes` | Nicht-deutsche Anführungszeichen (gerade, englische) |
 
 ### Strict-Modus (Core + Prosa-Regeln)
 
@@ -114,6 +115,28 @@ make sanitize
 make clean-bak
 ```
 
+## ms-quotes - Deutsche Anführungszeichen
+
+Konvertiert gerade ASCII-Quotes ("), englische typografische ("\u201c \u201d") und einfache (\u2018 \u2019) Anführungszeichen in deutsche Typografie:
+
+- Doppelt: \u201e \u201c (U+201E / U+201C)
+- Einfach: \u201a \u2018 (U+201A / U+2018)
+
+```bash
+# Vorschau
+poetry run ms-quotes manuscript/ --dry-run
+
+# Korrigieren (mit Backup)
+poetry run ms-quotes manuscript/
+
+# Ohne Backup
+poetry run ms-quotes manuscript/ --no-backup
+```
+
+Geschützte Bereiche (YAML-Frontmatter, Code-Blöcke, Inline-Code, HTML-Attribute) werden nicht angefasst. Asymmetrische Anführungszeichen erzeugen eine Warnung statt einer Korrektur.
+
+`ms-check` warnt über `non-german-quotes`, `ms-quotes` behebt das Problem.
+
 ## ms-metrics - Textmetriken und Lesbarkeit
 
 Zaehlt Woerter, Saetze und berechnet Lesbarkeitsmetriken pro Datei.
@@ -154,11 +177,12 @@ Die Wortzaehlung nutzt Regex-Word-Boundaries statt `str.split()`. Markdown-Synta
 
 ## ms-validate - Vollstaendige Validierungs-Pipeline
 
-Fuehrt alle drei Phasen in einem Lauf aus:
+Fuehrt alle vier Phasen in einem Lauf aus:
 
 1. Sanitize-Check (Dry-Run oder mit `--fix`)
-2. Style-Check (alle Regeln, also Core + Prosa)
-3. Lesbarkeitsreport
+2. Anführungszeichen-Check (Dry-Run oder mit `--fix`)
+3. Style-Check (alle Regeln, also Core + Prosa)
+4. Lesbarkeitsreport
 
 ```bash
 # Standard: Sanitize als Dry-Run, nur Bericht
@@ -179,7 +203,14 @@ PHASE 1: Sanitize
   Tipp: --fix zum automatischen Bereinigen verwenden.
 
 ============================================================
-PHASE 2: Style-Check (alle Regeln)
+PHASE 2: Anführungszeichen
+============================================================
+  MUSS KORRIGIERT WERDEN: manuscript/kapitel-02.md (3 Ersetzung(en))
+  1 Datei(en) mit nicht-deutschen Anführungszeichen.
+  Tipp: --fix oder ms-quotes zum Korrigieren verwenden.
+
+============================================================
+PHASE 3: Style-Check (alle Regeln)
 ============================================================
   OK: manuscript/kapitel-01.md
   FAIL: manuscript/kapitel-02.md:17 [no-dashes] Gedankenstrich (en/em-dash) gefunden
@@ -188,7 +219,7 @@ PHASE 2: Style-Check (alle Regeln)
   3 Verstoss(e) gefunden.
 
 ============================================================
-PHASE 3: Lesbarkeit
+PHASE 4: Lesbarkeit
 ============================================================
   kapitel-01.md                 3,412 W   187 S  Flesch 68.3 (Mittel)
   kapitel-02.md                 2,891 W   154 S  Flesch 72.1 (Leicht)

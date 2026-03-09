@@ -11,3 +11,4 @@ Willkommen im Wiki von **manuscript-tools**, einem Python-Toolkit zur Validierun
 5. [Publishing auf PyPI](05-Publishing)
 6. [Entwicklung und CI](06-Entwicklung-und-CI)
 7. [FAQ](07-FAQ)
+8. [Quick Start: Integration in Buchprojekte](08-Quick-Start)
