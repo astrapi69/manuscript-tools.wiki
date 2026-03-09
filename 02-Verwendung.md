@@ -233,6 +233,8 @@ ERGEBNIS: Probleme gefunden. Siehe Details oben.
 
 `ms-validate` ist der empfohlene Einstiegspunkt fuer Pre-Push-Checks und CI-Pipelines.
 
+Alle Kommandos respektieren die Projekt-Konfiguration aus `[tool.manuscript-tools]` in der `pyproject.toml`. Damit lassen sich Regeln, Schwellenwerte und Fuellwortlisten pro Projekt anpassen. Siehe [Konfiguration](09-Konfiguration).
+
 ---
 
 Zurueck: [Installation](01-Installation-und-Setup) | Weiter: [Eigene Regeln](03-Eigene-Regeln)

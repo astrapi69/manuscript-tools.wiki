@@ -29,28 +29,29 @@ Die Bereinigung und Wortzaehlung funktionieren auf jedem Plaintext-Format. Die M
 
 **Wie fuege ich eine neue Regel dauerhaft hinzu?**
 
-Implementiere die Regel als Funktion in `checker.py` und haenge sie an die passende Gruppe:
+Zwei Wege:
 
-```python
-# Fuer Regeln die immer gelten sollen (Core):
-CORE_RULES: list[StyleRule] = [
-    rule_no_dashes,
-    rule_no_invisible_chars,
-    rule_no_repeated_words,
-    rule_no_double_spaces,
-    rule_deine_neue_regel,
-]
+1. **Als Entwickler** (im Library-Code): Regel in `checker.py` implementieren, zur Gruppe und zum `RULE_REGISTRY` hinzufuegen.
 
-# Fuer Regeln die nur im Strict-Modus laufen sollen (Prosa):
-PROSE_RULES_DE: list[StyleRule] = [
-    rule_max_sentence_length,
-    rule_filler_words_de,
-    rule_passive_voice_de,
-    rule_deine_prosa_regel,
-]
+2. **Als Nutzer** (ohne Code-Aenderung): Existierende Prosa-Regeln per `pyproject.toml` aktivieren:
+
+```toml
+[tool.manuscript-tools]
+rules = ["max-sentence-length", "filler-words-de"]
 ```
 
-Core-Regeln laufen bei `ms-check`, Prosa-Regeln zusaetzlich bei `ms-check --strict` und `ms-validate`.
+Das fuegt die genannten Regeln zu den Core-Defaults hinzu. Siehe [Konfiguration](09-Konfiguration) fuer alle Optionen.
+
+**Kann ich einzelne Regeln abschalten?**
+
+Ja, ueber `disable` in der `pyproject.toml`:
+
+```toml
+[tool.manuscript-tools]
+disable = ["passive-voice-de", "no-double-spaces"]
+```
+
+Die Regeln werden aus dem aktiven Set entfernt, auch wenn sie ueber `rules` aktiviert wurden. In dem Fall erscheint eine Warnung.
 
 **Die Wortzaehlung weicht von meinem Texteditor ab. Warum?**
 

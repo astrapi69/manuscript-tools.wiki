@@ -168,6 +168,21 @@ Richtwerte fuer Flesch-DE nach Genre:
 - Sachbuch: 50-65
 - Fachbuch: 30-50
 
+## Optional: Projekt-Konfiguration
+
+Regeln und Schwellenwerte lassen sich pro Buchprojekt in der `pyproject.toml` anpassen:
+
+```toml
+[tool.manuscript-tools]
+rules = ["max-sentence-length"]
+disable = ["passive-voice-de"]
+max-sentence-words = 30
+flesch-target = [65, 80]
+filler-words-extra = ["definitiv", "absolut"]
+```
+
+Ohne Konfiguration greifen die Defaults. Details: [Konfiguration](09-Konfiguration).
+
 ---
 
-Zurueck: [Home](Home)
+Zurück: [Home](Home)
