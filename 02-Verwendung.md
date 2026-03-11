@@ -33,6 +33,7 @@ Prueft auf technische Probleme, die in jedem Text Fehler sind:
 | `no-repeated-words` | Doppelte Woerter ("der der", "und und") |
 | `no-double-spaces` | Mehrfache Leerzeichen innerhalb einer Zeile |
 | `non-german-quotes` | Nicht-deutsche Anführungszeichen (gerade, englische) |
+| `broken-formatting` | Gebrochene Bold/Italic-Marker (Eclipse-Formatter) |
 
 ### Strict-Modus (Core + Prosa-Regeln)
 
@@ -137,6 +138,34 @@ Geschützte Bereiche (YAML-Frontmatter, Code-Blöcke, Inline-Code, HTML-Attribut
 
 `ms-check` warnt über `non-german-quotes`, `ms-quotes` behebt das Problem.
 
+## ms-format - Gebrochene Formatierung
+
+Erkennt und repariert Bold/Italic-Marker, die durch Code-Formatter (z.B. Eclipse) über Zeilengrenzen gebrochen wurden:
+
+```markdown
+# Vorher (Eclipse hat umgebrochen)
+Das ist ein **
+wichtiger** Absatz.
+
+# Nachher
+Das ist ein **wichtiger** Absatz.
+```
+
+```bash
+# Vorschau
+poetry run ms-format manuscript/ --dry-run
+
+# Korrigieren (mit Backup)
+poetry run ms-format manuscript/
+
+# Ohne Backup
+poetry run ms-format manuscript/ --no-backup
+```
+
+Geschützte Bereiche (Frontmatter, Code-Blöcke) und Listen-Marker werden nicht angefasst.
+
+`ms-check` warnt über `broken-formatting`, `ms-format` behebt das Problem.
+
 ## ms-metrics - Textmetriken und Lesbarkeit
 
 Zaehlt Woerter, Saetze und berechnet Lesbarkeitsmetriken pro Datei.
@@ -177,12 +206,13 @@ Die Wortzaehlung nutzt Regex-Word-Boundaries statt `str.split()`. Markdown-Synta
 
 ## ms-validate - Vollstaendige Validierungs-Pipeline
 
-Fuehrt alle vier Phasen in einem Lauf aus:
+Fuehrt alle fünf Phasen in einem Lauf aus:
 
 1. Sanitize-Check (Dry-Run oder mit `--fix`)
 2. Anführungszeichen-Check (Dry-Run oder mit `--fix`)
-3. Style-Check (alle Regeln, also Core + Prosa)
-4. Lesbarkeitsreport
+3. Formatierungs-Check (Dry-Run oder mit `--fix`)
+4. Style-Check (alle Regeln, also Core + Prosa)
+5. Lesbarkeitsreport
 
 ```bash
 # Standard: Sanitize als Dry-Run, nur Bericht
@@ -210,7 +240,12 @@ PHASE 2: Anführungszeichen
   Tipp: --fix oder ms-quotes zum Korrigieren verwenden.
 
 ============================================================
-PHASE 3: Style-Check (alle Regeln)
+PHASE 3: Formatierung (Bold/Italic)
+============================================================
+  Keine gebrochenen Formatierungen.
+
+============================================================
+PHASE 4: Style-Check (alle Regeln)
 ============================================================
   OK: manuscript/kapitel-01.md
   FAIL: manuscript/kapitel-02.md:17 [no-dashes] Gedankenstrich (en/em-dash) gefunden
@@ -219,7 +254,7 @@ PHASE 3: Style-Check (alle Regeln)
   3 Verstoss(e) gefunden.
 
 ============================================================
-PHASE 4: Lesbarkeit
+PHASE 5: Lesbarkeit
 ============================================================
   kapitel-01.md                 3,412 W   187 S  Flesch 68.3 (Mittel)
   kapitel-02.md                 2,891 W   154 S  Flesch 72.1 (Leicht)

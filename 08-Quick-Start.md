@@ -44,7 +44,7 @@ Fuege folgenden Block in dein bestehendes Makefile ein:
 
 MANUSCRIPT ?= manuscript
 
-.PHONY: ms-check ms-check-strict ms-sanitize ms-sanitize-dry ms-quotes ms-metrics ms-validate ms-validate-fix
+.PHONY: ms-check ms-check-strict ms-sanitize ms-sanitize-dry ms-quotes ms-quotes-dry ms-format ms-format-dry ms-metrics ms-validate ms-validate-fix
 
 ms-check: ## Manuscript: core style checks
 	@$(POETRY) run ms-check $(MANUSCRIPT)
@@ -60,6 +60,15 @@ ms-sanitize-dry: ## Manuscript: preview sanitization
 
 ms-quotes: ## Manuscript: fix German quotation marks
 	@$(POETRY) run ms-quotes $(MANUSCRIPT)
+
+ms-quotes-dry: ## Manuscript: preview quotation mark fixes
+	@$(POETRY) run ms-quotes $(MANUSCRIPT) --dry-run
+
+ms-format: ## Manuscript: fix broken bold/italic formatting
+	@$(POETRY) run ms-format $(MANUSCRIPT)
+
+ms-format-dry: ## Manuscript: preview formatting fixes
+	@$(POETRY) run ms-format $(MANUSCRIPT) --dry-run
 
 ms-metrics: ## Manuscript: word counts and readability
 	@$(POETRY) run ms-metrics $(MANUSCRIPT)
@@ -144,6 +153,7 @@ Damit kommen Gedankenstriche, doppelte Woerter und unsichtbare Zeichen gar nicht
 | `no-repeated-words` | "der der", "und und" |
 | `no-double-spaces` | Mehrfache Leerzeichen |
 | `non-german-quotes` | Nicht-deutsche Anführungszeichen |
+| `broken-formatting` | Gebrochene Bold/Italic-Marker |
 
 ### Prosa (mit `--strict` oder `ms-validate`)
 

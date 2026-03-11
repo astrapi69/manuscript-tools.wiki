@@ -56,7 +56,7 @@ Aktiviert den Conventional-Commits-Hook und das Commit-Message-Template. Ab dies
 make test
 ```
 
-Erwartet: 112 Tests bestanden, keine Fehler.
+Erwartet: 132 Tests bestanden, keine Fehler.
 
 ## Projektstruktur nach der Installation
 
@@ -66,12 +66,13 @@ manuscript-tools/
 │   ├── models.py            # Datenklassen
 │   ├── io.py                # Datei-Discovery
 │   ├── config.py            # Projekt-Konfiguration via pyproject.toml
-│   ├── checker.py           # Style-Validierung (8 Regeln)
+│   ├── checker.py           # Style-Validierung (9 Regeln)
 │   ├── sanitizer.py         # Textbereinigung
 │   ├── quotes.py            # Deutsche Anfuehrungszeichen
+│   ├── formatting.py        # Gebrochene Bold/Italic-Formatierung
 │   ├── metrics.py           # Wortzaehlung, Lesbarkeit, Flesch-DE
 │   └── cli.py               # CLI-Einstiegspunkte
-├── tests/                   # 112 Tests
+├── tests/                   # 132 Tests
 ├── scripts/                 # Hilfsskripte
 │   └── bump_version.py      # Version-Bump (sync pyproject.toml + __init__.py)
 ├── .githooks/               # Commit-Message-Validierung

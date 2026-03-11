@@ -182,7 +182,7 @@ Die Trennung in Erkennung (Checker-Regel) und Korrektur (eigenes Modul) ist bewu
 
 | Gruppe | Inhalt | Aktiv bei |
 |---|---|---|
-| `CORE_RULES` | no-dashes, no-invisible-chars, no-repeated-words, no-double-spaces, non-german-quotes | `ms-check` |
+| `CORE_RULES` | no-dashes, no-invisible-chars, no-repeated-words, no-double-spaces, non-german-quotes, broken-formatting | `ms-check` |
 | `PROSE_RULES_DE` | max-sentence-length, filler-words-de, passive-voice-de | `ms-check --strict` |
 | `ALL_RULES_DE` | Core + Prosa | `ms-validate` |
 | `DEFAULT_RULES` | Identisch mit CORE_RULES | Standard |

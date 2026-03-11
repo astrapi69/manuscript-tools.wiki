@@ -34,6 +34,7 @@ Verfügbare Regelnamen:
 | `no-repeated-words` | Core | Wiederholte Wörter |
 | `no-double-spaces` | Core | Doppelte Leerzeichen |
 | `non-german-quotes` | Core | Nicht-deutsche Anführungszeichen |
+| `broken-formatting` | Core | Gebrochene Bold/Italic-Marker |
 | `max-sentence-length` | Prosa | Sätze über Schwellenwert |
 | `filler-words-de` | Prosa | Deutsche Füllwörter |
 | `passive-voice-de` | Prosa | Passivkonstruktionen |
@@ -98,9 +99,9 @@ Die Regelauflösung folgt einer festen Reihenfolge:
 
 ```
 1. Defaults laden
-   ├── ms-check:          Core-Regeln (5)
+   ├── ms-check:          Core-Regeln (6)
    └── ms-check --strict
-       oder ms-validate:  Alle Regeln (8)
+       oder ms-validate:  Alle Regeln (9)
 
 2. rules mergen
    └── Validieren → unbekannte Namen warnen → neue zur Liste hinzufügen
