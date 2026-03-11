@@ -195,4 +195,4 @@ Ohne Konfiguration greifen die Defaults. Details: [Konfiguration](09-Konfigurati
 
 ---
 
-Zurück: [Home](Home)
+Zurück: [FAQ](07-FAQ) | Weiter: [Konfiguration](09-Konfiguration)

@@ -157,8 +157,8 @@ make bump-major   # 0.2.0 -> 1.0.0
 
 - `ms-check`: Nur Core-Regeln (Dashes, unsichtbare Zeichen, doppelte Woerter, doppelte Leerzeichen). Schnell, wenig Rauschen.
 - `ms-check --strict`: Core + Prosa-Regeln (Satzlaenge, Fuellwoerter, Passiv). Mehr Treffer, beratend.
-- `ms-validate`: Drei-Phasen-Pipeline (Sanitize + alle Regeln + Lesbarkeit). Fuer den vollen Pre-Push-Check.
+- `ms-validate`: Fünf-Phasen-Pipeline (Sanitize + Quotes + Format + Check + Lesbarkeit). Fuer den vollen Pre-Push-Check.
 
 ---
 
-Zurueck: [Entwicklung und CI](06-Entwicklung-und-CI) | [Home](Home)
+Zurueck: [Entwicklung und CI](06-Entwicklung-und-CI) | Weiter: [Quick Start](08-Quick-Start)
