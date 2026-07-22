@@ -38,6 +38,9 @@ Verfügbare Regelnamen:
 | `max-sentence-length` | Prosa | Sätze über Schwellenwert |
 | `filler-words-de` | Prosa | Deutsche Füllwörter |
 | `passive-voice-de` | Prosa | Passivkonstruktionen |
+| `faked-dashes` | Opt-in | Gefakte Gedankenstriche (`--`, gespationierter Bindestrich) |
+
+Opt-in-Regeln sind in keinem Modus automatisch aktiv — sie laufen nur, wenn sie explizit in `rules` stehen. `faked-dashes` widerspricht bewusst `no-dashes`: eine Regel verbietet Gedankenstriche, die andere verlangt korrekt gesetzte. Eine aktivieren, die andere per `disable` abschalten.
 
 ### disable
 
@@ -154,6 +157,23 @@ rules = ["max-sentence-length", "filler-words-de", "passive-voice-de"]
 max-sentence-words = 50
 flesch-target = [25, 55]
 filler-words-extra = ["grundsätzlich", "prinzipiell"]
+```
+
+### Belletristik mit echten Gedankenstrichen
+
+Gedankenstriche sind erwünscht, müssen aber korrekt gesetzt sein — `--` und ` - ` werden geflaggt:
+
+```toml
+[tool.manuscript-tools]
+rules = ["faked-dashes"]
+disable = ["no-dashes"]
+```
+
+Gefundene Stellen schreibt `ms-dashes` um:
+
+```bash
+poetry run ms-dashes manuscript/ --to en   # deutsche Typografie (–)
+poetry run ms-dashes manuscript/ --to em   # englische Typografie (—)
 ```
 
 ## Wo die Konfiguration gesucht wird

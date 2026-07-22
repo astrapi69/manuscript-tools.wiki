@@ -186,6 +186,7 @@ Die Trennung in Erkennung (Checker-Regel) und Korrektur (eigenes Modul) ist bewu
 | `PROSE_RULES_DE` | max-sentence-length, filler-words-de, passive-voice-de | `ms-check --strict` |
 | `ALL_RULES_DE` | Core + Prosa | `ms-validate` |
 | `DEFAULT_RULES` | Identisch mit CORE_RULES | Standard |
+| Opt-in | faked-dashes | Nur via `rules = ["faked-dashes"]` in der Konfiguration |
 
 ## Weitere Beispiel-Regeln
 

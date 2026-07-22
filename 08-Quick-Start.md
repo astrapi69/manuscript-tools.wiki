@@ -13,7 +13,7 @@ Diese Anleitung zeigt, wie du manuscript-tools in ein bestehendes Buchprojekt in
 poetry add manuscript-tools
 ```
 
-Damit stehen die CLI-Kommandos `ms-check`, `ms-sanitize`, `ms-metrics` und `ms-validate` in der Poetry-Shell bereit.
+Damit stehen die CLI-Kommandos `ms-check`, `ms-sanitize`, `ms-quotes`, `ms-dashes`, `ms-format`, `ms-metrics` und `ms-validate` in der Poetry-Shell bereit.
 
 ## Schritt 2: Schnelltest
 
@@ -44,7 +44,7 @@ Fuege folgenden Block in dein bestehendes Makefile ein:
 
 MANUSCRIPT ?= manuscript
 
-.PHONY: ms-check ms-check-strict ms-sanitize ms-sanitize-dry ms-quotes ms-quotes-dry ms-format ms-format-dry ms-metrics ms-validate ms-validate-fix
+.PHONY: ms-check ms-check-strict ms-sanitize ms-sanitize-dry ms-quotes ms-quotes-dry ms-dashes ms-dashes-dry ms-format ms-format-dry ms-metrics ms-validate ms-validate-fix
 
 ms-check: ## Manuscript: core style checks
 	@$(POETRY) run ms-check $(MANUSCRIPT)
@@ -63,6 +63,12 @@ ms-quotes: ## Manuscript: fix German quotation marks
 
 ms-quotes-dry: ## Manuscript: preview quotation mark fixes
 	@$(POETRY) run ms-quotes $(MANUSCRIPT) --dry-run
+
+ms-dashes: ## Manuscript: rewrite faked dashes to en-dashes
+	@$(POETRY) run ms-dashes $(MANUSCRIPT) --to en
+
+ms-dashes-dry: ## Manuscript: preview dash rewrites
+	@$(POETRY) run ms-dashes $(MANUSCRIPT) --to en --dry-run
 
 ms-format: ## Manuscript: fix broken bold/italic formatting
 	@$(POETRY) run ms-format $(MANUSCRIPT)

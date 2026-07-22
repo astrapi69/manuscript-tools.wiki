@@ -51,6 +51,30 @@ Aktiviert zusaetzlich Regeln fuer Prosaqualitaet. Diese sind beratend, nicht jed
 | `filler-words-de` | Deutsche Fuellwoerter (eigentlich, irgendwie, quasi, halt, sozusagen, ...) |
 | `passive-voice-de` | Passivkonstruktionen inkl. inseparabler Praefixe (wird gelesen, wurde behoben, ist versandt worden) |
 
+### Opt-in-Regeln
+
+Manche Regeln sind bewusst in keinem Modus automatisch aktiv und werden ueber die Konfiguration zugeschaltet:
+
+| Regel | Prueft auf |
+|---|---|
+| `faked-dashes` | `--` und gespationierte Bindestriche (` - `) als Gedankenstrich-Ersatz |
+
+```toml
+[tool.manuscript-tools]
+rules = ["faked-dashes"]
+disable = ["no-dashes"]
+```
+
+`faked-dashes` widerspricht `no-dashes` bewusst: eine Regel verbietet Gedankenstriche im Korpus, die andere verlangt korrekt gesetzte. Eine aktivieren, die andere deaktivieren.
+
+Beispiel-Ausgabe:
+
+```
+FAIL: manuscript/kapitel-02.md:12 [faked-dashes] Gefälschter Gedankenstrich gefunden ("--", " - "); ein echter Gedankenstrich wird als — geschrieben
+```
+
+Die Funde behebt `ms-dashes` (siehe unten).
+
 ### Beispiele
 
 ```bash
@@ -75,12 +99,13 @@ poetry run ms-check buch/ --strict --exclude 'entwuerfe/*'
 ```
 OK: manuscript/kapitel-01.md (3412 Woerter)
 FAIL: manuscript/kapitel-02.md:17 [no-dashes] Gedankenstrich (en/em-dash) gefunden
+FAIL: manuscript/kapitel-02.md:23 [no-invisible-chars] Unsichtbare Unicode-Zeichen gefunden: U+200B ZERO WIDTH SPACE
 FAIL: manuscript/kapitel-02.md:42 [no-repeated-words] Wiederholtes Wort: 'der'
 FAIL: manuscript/kapitel-02.md:89 [filler-words-de] Fuellwort: 'eigentlich'
 OK: manuscript/kapitel-03.md (2891 Woerter)
 ------------------------------------------------------------
 Dateien: 3, Woerter: 9194
-Status: FEHLER (1 Dateien, 3 Verstoss(e))
+Status: FEHLER (1 Dateien, 4 Verstoss(e))
 ```
 
 Exit-Code 1 bei Verstoessen, 0 wenn alles sauber ist.
@@ -137,6 +162,48 @@ poetry run ms-quotes manuscript/ --no-backup
 Geschützte Bereiche (YAML-Frontmatter, Code-Blöcke, Inline-Code, HTML-Attribute) werden nicht angefasst. Asymmetrische Anführungszeichen erzeugen eine Warnung statt einer Korrektur.
 
 `ms-check` warnt über `non-german-quotes`, `ms-quotes` behebt das Problem.
+
+## ms-dashes - Gedankenstriche normalisieren
+
+Ersetzt gefakte Gedankenstriche — `--` zwischen Woertern und gespationierte Bindestriche (` - `) — durch einen echten Strich. `--to` ist Pflicht, weil es keinen korrekten Default gibt: englische Typografie will den Em-Dash (—), deutsche den Halbgeviertstrich (–).
+
+```markdown
+# Vorher
+Er kam -- wie immer -- viel zu spaet.
+Das Wetter - so schien es - wurde besser.
+Seiten 12 - 15 behandeln das Thema.
+
+# Nachher (--to en)
+Er kam – wie immer – viel zu spaet.
+Das Wetter – so schien es – wurde besser.
+Seiten 12 - 15 behandeln das Thema.
+```
+
+Zahlenbereiche (`12 - 15`) bleiben unangetastet, ebenso Code-Blöcke, Inline-Code, Listen-Marker, Tabellen, horizontale Linien, Frontmatter und CLI-Flags wie `--dry-run`.
+
+```bash
+# Vorschau
+poetry run ms-dashes manuscript/ --to en --dry-run
+
+# Deutsche Typografie: Halbgeviertstrich (–)
+poetry run ms-dashes manuscript/ --to en
+
+# Englische Typografie: Em-Dash (—)
+poetry run ms-dashes manuscript/ --to em
+
+# Ohne Backup
+poetry run ms-dashes manuscript/ --to en --no-backup
+```
+
+### Ausgabe
+
+```
+FIXED: manuscript/kapitel-02.md (4 Ersetzung(en))
+------------------------------------------------------------
+Dateien: 1, Korrigiert: 1, Ersetzungen: 4
+```
+
+Die Opt-in-Regel `faked-dashes` warnt, `ms-dashes` behebt das Problem.
 
 ## ms-format - Gebrochene Formatierung
 
