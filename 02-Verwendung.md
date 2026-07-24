@@ -172,14 +172,16 @@ Ersetzt gefakte Gedankenstriche — `--` zwischen Woertern und gespationierte Bi
 Er kam -- wie immer -- viel zu spaet.
 Das Wetter - so schien es - wurde besser.
 Seiten 12 - 15 behandeln das Thema.
+[![CC BY-SA](https://img.shields.io/badge/CC--BY--SA--4.0-blue)](LICENSE)
 
 # Nachher (--to en)
 Er kam – wie immer – viel zu spaet.
 Das Wetter – so schien es – wurde besser.
 Seiten 12 - 15 behandeln das Thema.
+[![CC BY-SA](https://img.shields.io/badge/CC--BY--SA--4.0-blue)](LICENSE)
 ```
 
-Zahlenbereiche (`12 - 15`) bleiben unangetastet, ebenso Code-Blöcke, Inline-Code, Listen-Marker, Tabellen, horizontale Linien, Frontmatter und CLI-Flags wie `--dry-run`.
+Zahlenbereiche (`12 - 15`) bleiben unangetastet, ebenso Code-Blöcke, Inline-Code, Listen-Marker, Tabellen, horizontale Linien, Frontmatter, CLI-Flags wie `--dry-run` und URLs — Link-Targets `](...)`, `<...>`-Autolinks und nackte http(s)-URLs. Badge-Slugs wie `CC--BY--SA--4.0` enthalten legitime Doppel-Bindestriche (shields.io-Escaping) und werden weder gemeldet noch umgeschrieben.
 
 ```bash
 # Vorschau
