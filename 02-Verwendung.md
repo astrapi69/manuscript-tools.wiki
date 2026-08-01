@@ -245,6 +245,15 @@ umlaut-words-extra = ["oekologie", "oekosystem"]
 
 `ss` zu `ß` ist bewusst nicht implementiert: kontextabhängige Regeln (Masse vs. Maße), Konflikt mit Schweizer Rechtschreibung. Ein falsches ß beschädigt den Text mehr als ein fehlendes.
 
+### Bekannte Grenzen (dokumentiertes Design)
+
+Das Tool ist High-Precision / Low-Recall: null False Positives, dafür bewusst unvollständige Abdeckung. Alle Grenzen sind als Tests in `tests/test_umlauts.py` festgeschrieben:
+
+- **Ungelistete Wörter und Komposita bleiben stehen** — "kaefig" ist gelistet, "Vogelkaefig" nicht (Wortgrenzen-Match greift nicht im Kompositum). Lösung: `umlaut-words-extra` erweitern.
+- **ss-Wörter fehlen absichtlich in der Liste** — "aeusserst" würde zu "äusserst" statt "äußerst"; halbe Korrektur wäre schlimmer als keine.
+- **Am Zeilenende getrennte Wörter** (`Ue-` + Zeilenumbruch + `bertragung`) werden nicht erkannt — zeilenbasierter Scan, Zusammenfügen wäre Pre-Processing.
+- **Schweizer Amtsschreibweise** ("Mueller", "Zuerich") ist rechtlich gültig — darum enthält die Kern-Liste keine Eigennamen. Wer sie per `umlaut-words-extra` ergänzt, übernimmt diese Entscheidung selbst.
+
 Die Opt-in-Regel `ascii-umlauts` warnt, `ms-umlauts` behebt das Problem.
 
 ## ms-format - Gebrochene Formatierung
