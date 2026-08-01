@@ -58,10 +58,11 @@ Manche Regeln sind bewusst in keinem Modus automatisch aktiv und werden ueber di
 | Regel | Prueft auf |
 |---|---|
 | `faked-dashes` | `--` und gespationierte Bindestriche (` - `) als Gedankenstrich-Ersatz |
+| `ascii-umlauts` | ASCII-Umlaut-Schreibweisen (`fuer`, `Uebung`) aus kuratierter Wortliste |
 
 ```toml
 [tool.manuscript-tools]
-rules = ["faked-dashes"]
+rules = ["faked-dashes", "ascii-umlauts"]
 disable = ["no-dashes"]
 ```
 
@@ -71,9 +72,10 @@ Beispiel-Ausgabe:
 
 ```
 FAIL: manuscript/kapitel-02.md:12 [faked-dashes] Gefälschter Gedankenstrich gefunden ("--", " - "); ein echter Gedankenstrich wird als — geschrieben
+FAIL: manuscript/kapitel-02.md:31 [ascii-umlauts] ASCII-Umlaut gefunden: "fuer" (gemeint: "für")
 ```
 
-Die Funde behebt `ms-dashes` (siehe unten).
+Die Funde beheben `ms-dashes` und `ms-umlauts` (siehe unten).
 
 ### Beispiele
 
@@ -206,6 +208,44 @@ Dateien: 1, Korrigiert: 1, Ersetzungen: 4
 ```
 
 Die Opt-in-Regel `faked-dashes` warnt, `ms-dashes` behebt das Problem.
+
+## ms-umlauts - ASCII-Umlaute ersetzen
+
+Ersetzt ASCII-Umlaut-Schreibweisen (`fuer`, `Uebung`, `zurueck`) durch echte Umlaute. Bewusst kein Pattern, sondern eine kuratierte Wortliste: Deutsch ist voller legitimer ae/oe/ue-Folgen — Diphthong plus e („Frauen", „Feuer", „neue"), Namen („Goethe", „Michael"), Lehnwörter („Aerobic", „Poesie"). Ein Substring-Muster zerstörte im Test 17 von 21 Beispielwörtern. Es werden nur geprüfte ganze Wörter angefasst — null False Positives per Konstruktion.
+
+```markdown
+# Vorher
+Das waere natuerlich schoen fuer alle.
+Goethe traf die Frauen beim Feuer.
+
+# Nachher
+Das wäre natürlich schön für alle.
+Goethe traf die Frauen beim Feuer.
+```
+
+Groß-/Kleinschreibung bleibt erhalten (`fuer`/`Fuer`/`FUER` wird `für`/`Für`/`FÜR`). Code-Blöcke, Inline-Code, Link-Targets und URLs werden nicht angefasst — ein Bezeichner `fuer_alle` behält seine ASCII-Schreibweise.
+
+```bash
+# Vorschau
+poetry run ms-umlauts manuscript/ --dry-run
+
+# Ersetzen (mit Backup)
+poetry run ms-umlauts manuscript/
+
+# Ohne Backup
+poetry run ms-umlauts manuscript/ --no-backup
+```
+
+Die Wortliste ist projektspezifisch erweiterbar — die Ersetzung wird aus dem gelisteten Wort abgeleitet:
+
+```toml
+[tool.manuscript-tools]
+umlaut-words-extra = ["oekologie", "oekosystem"]
+```
+
+`ss` zu `ß` ist bewusst nicht implementiert: kontextabhängige Regeln (Masse vs. Maße), Konflikt mit Schweizer Rechtschreibung. Ein falsches ß beschädigt den Text mehr als ein fehlendes.
+
+Die Opt-in-Regel `ascii-umlauts` warnt, `ms-umlauts` behebt das Problem.
 
 ## ms-format - Gebrochene Formatierung
 

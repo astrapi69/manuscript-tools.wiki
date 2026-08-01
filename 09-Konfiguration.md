@@ -39,6 +39,7 @@ Verfügbare Regelnamen:
 | `filler-words-de` | Prosa | Deutsche Füllwörter |
 | `passive-voice-de` | Prosa | Passivkonstruktionen |
 | `faked-dashes` | Opt-in | Gefakte Gedankenstriche (`--`, gespationierter Bindestrich) |
+| `ascii-umlauts` | Opt-in | ASCII-Umlaut-Schreibweisen (`fuer`, `Uebung`), kuratierte Wortliste |
 
 Opt-in-Regeln sind in keinem Modus automatisch aktiv — sie laufen nur, wenn sie explizit in `rules` stehen. `faked-dashes` widerspricht bewusst `no-dashes`: eine Regel verbietet Gedankenstriche, die andere verlangt korrekt gesetzte. Eine aktivieren, die andere per `disable` abschalten.
 
@@ -95,6 +96,16 @@ filler-words-extra = ["definitiv", "absolut", "total", "mega"]
 ```
 
 Gross-/Kleinschreibung wird ignoriert. Der Wert wird nur angewandt wenn `filler-words-de` in der aktiven Regelliste ist.
+
+### umlaut-words-extra
+
+Zusätzliche Wörter für die `ascii-umlauts`-Regel und `ms-umlauts`. Die Ersetzung wird aus dem gelisteten Wort abgeleitet (ae/oe/ue im Wort werden Umlaute) — nur Wörter listen, deren ae/oe/ue ausnahmslos Umlaute sind.
+
+```toml
+umlaut-words-extra = ["oekologie", "oekosystem", "traeger"]
+```
+
+Gross-/Kleinschreibung wird ignoriert. Der Wert wirkt auf die Regel `ascii-umlauts` (falls aktiv) und immer auf `ms-umlauts`.
 
 ## Auflösungslogik
 
@@ -174,6 +185,21 @@ Gefundene Stellen schreibt `ms-dashes` um:
 ```bash
 poetry run ms-dashes manuscript/ --to en   # deutsche Typografie (–)
 poetry run ms-dashes manuscript/ --to em   # englische Typografie (—)
+```
+
+### Legacy-ASCII-Manuskript (Umlaute nachrüsten)
+
+Alte Texte oder Transkripte mit ASCII-Umlauten (`fuer`, `Uebung`) — Regel meldet, `ms-umlauts` ersetzt:
+
+```toml
+[tool.manuscript-tools]
+rules = ["ascii-umlauts"]
+umlaut-words-extra = ["oekologie", "oekosystem"]
+```
+
+```bash
+poetry run ms-umlauts manuscript/ --dry-run   # Vorschau
+poetry run ms-umlauts manuscript/             # ersetzen (mit Backup)
 ```
 
 ## Wo die Konfiguration gesucht wird
